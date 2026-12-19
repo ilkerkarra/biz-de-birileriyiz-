@@ -59,6 +59,7 @@ body.tvonly .stage{width:min(100vw,177.78vh);border-radius:0}
 @keyframes bzin{0%{transform:scale(.2);opacity:0}18%{transform:scale(1.12);opacity:1}30%{transform:scale(1)}80%{transform:scale(1);opacity:1}100%{transform:scale(.6) translateY(-28cqw);opacity:0}}
 @keyframes bzbg{0%,80%{opacity:1}100%{opacity:0}}
 .msg.who{display:flex;justify-content:center}
+.msg.pkn{font-size:3.6cqw;font-weight:900;letter-spacing:.06em;top:-.6cqw}
 .msg.who span{background:linear-gradient(var(--acg),var(--acc));color:#fff;padding:.2cqw 2.4cqw;border-radius:5cqw;font-size:2.6cqw;font-weight:900;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 0 2cqw var(--acc);border:.25cqw solid #fff}
 .msg.go{color:#fff;animation:pulse2 .5s ease-in-out infinite alternate}
 @keyframes pulse2{to{color:#bff5d3;transform:scale(1.05)}}
@@ -215,17 +216,17 @@ summary{cursor:pointer;font-weight:800;font-size:18px;min-height:32px}
 <label>2. yarışmacının klavye tuşu<input id="k2" value="L" maxlength="1"></label>
 </div>
 <div class="row">
-<label>1. ve 2. tur: harfi seçenin düşünme süresi (sn)<input id="t1" type="number" min="3" max="120" value="15"></label>
+<label>1. ve 2. tur: harfi seçenin süresi (sn)<input id="t1" type="number" min="3" max="120" value="10"></label>
 <label>Final: kategoriyi seçenin düşünme süresi (sn)<input id="t3" type="number" min="3" max="180" value="30"></label>
 <label>Final: 2. ve 3. hakkın süresi (sn)<input id="t4" type="number" min="5" max="180" value="30"></label>
-<label>Butonların açık kalma süresi (sn)<input id="tb" type="number" min="3" max="60" value="10"></label>
-<label>1. ve 2. tur: 2. hakta butona basanın cevap süresi (sn)<input id="t5" type="number" min="2" max="120" value="20"></label>
-<label>1. ve 2. tur: 3. hakta harfi seçenin süresi (sn)<input id="t6" type="number" min="2" max="120" value="5"></label>
+<label>1. ve 2. tur son aşama: butonların açık kalma süresi (sn)<input id="tb" type="number" min="2" max="60" value="5"></label>
+<label>1. ve 2. tur: 2. hakta rakibin süresi (sn)<input id="t5" type="number" min="2" max="120" value="5"></label>
+<label>1. ve 2. tur son aşama: butona basanın cevap süresi (sn)<input id="t6" type="number" min="2" max="120" value="5"></label>
 <label>Final son aşama: butona basanın cevap süresi (sn)<input id="t2" type="number" min="2" max="120" value="5"></label>
 <label class="chk"><input id="mus" type="checkbox" checked> Gerilim müziği</label>
 </div>
-<label>Bir sorudaki toplam cevap hakkı (seçen, rakip, seçen, rakip…)<input id="mx3" type="number" min="1" max="8" value="3"></label>
-<label class="chk"><input id="wp" type="checkbox" checked> Yanlış cevapta hak hemen rakibe geçsin</label>
+<label style="display:none">Bir sorudaki toplam cevap hakkı<input id="mx3" type="number" min="1" max="8" value="3"></label>
+<label class="chk" style="display:none"><input id="wp" type="checkbox" checked> Yanlış cevapta hak hemen rakibe geçsin</label>
 <p class="note" style="margin:0 0 10px">Pano, J hariç 28 harften oluşur. Her harfe tur başına bir soru yazılır; sorusu olmayan harf panoda kapalı görünür.</p>
 <label>1. tur, harf soruları (40–70 puan): HARF;PUAN;CEVAP;TANIM
 <textarea id="qs1" spellcheck="false"></textarea></label>
@@ -334,7 +335,7 @@ const drawStage=(el,S,R)=>{
  const sc=()=>{const [a,b]=S.players;return`${esc(a.name)} ${a.score} · ${esc(b.name)} ${b.score}`};
  if(S.phase==='board'){
   const Q=R[S.round-1],used=S.used[S.round];
-  const pk=`<div class="msg">Seçme sırası: ${esc(S.players[S.picker].name)}</div>`;
+  const pk=`<div class="msg pkn">${esc(S.players[S.picker].name.toLocaleUpperCase('tr-TR'))}</div>`;
   if(isCat(S.round)){const cats=[];Q.forEach((x,i)=>{const key=x.c.toLocaleLowerCase('tr-TR');let g=cats.find(c=>c.key===key);if(!g)cats.push(g={key,c:x.c,ix:[]});g.ix.push(i)});
    mid=pk+`<div class="board cat" style="--cols:${cats.length<=4?cats.length:Math.min(5,Math.ceil(cats.length/2))}">${cats.map(g=>{const nx=g.ix.find(i=>!used.includes(i));const dots=g.ix.map(i=>`<i class="${used.includes(i)?'d':''}"></i>`).join('');return nx==null?`<div class="tile used"><small>${esc(g.c)}</small><b>✓</b><span class="dots">${dots}</span></div>`:`<div class="tile" data-i="${nx}"><small>${esc(g.c)}</small><b>${Q[nx].p}</b><span class="dots">${dots}</span></div>`}).join('')}</div>`}
   else mid=pk+`<div class="board" style="--cols:14">${ALPHA.map(L=>{const i=Q.findIndex(x=>x.l===L);return i<0?`<div class="tile none"><small>&nbsp;</small><b>${L}</b></div>`:`<div class="tile${used.includes(i)?' used':''}" data-i="${i}"><small>${Q[i].p}</small><b>${L}</b></div>`}).join('')}</div>`;
@@ -347,7 +348,7 @@ const drawStage=(el,S,R)=>{
   const rev=S.phase==='reveal';
   let m='',go=false;
   if(S.phase==='own')m=S.att>1?`Cevap hakkı: ${esc(S.players[S.holder].name)} (${S.att}. hak)`:`${esc(S.players[S.holder].name)} cevaplıyor`;
-  else if(S.phase==='open'){m=S.race?(S.out.some(Boolean)?'Son şans: bilen butona bassın!':'Harfler açılıyor: bilen butona bassın!'):`Cevap hakkı: ${esc(S.players[1-S.picker].name)} (2. hak)`;go=true}
+  else if(S.phase==='open'){m=S.race?(!isCat(S.round)?'Butonlar açık: bilen bassın!':S.out.some(Boolean)?'Son şans: bilen butona bassın!':'Harfler açılıyor: bilen butona bassın!'):`Cevap hakkı: ${esc(S.players[1-S.picker].name)} (2. hak)`;go=true}
   else if(S.phase==='ans')m=`<span>${esc(S.players[S.holder].name)} cevaplıyor${S.race?'':' · '+S.att+'. hak'}</span>`;
   else m=S.flash==='ok'?`Doğru cevap! ${S.winner!=null?esc(S.players[S.winner].name)+' +'+S.won:''}`:'';
   const ws=q.a.split(/\s+/);let idx=0;
@@ -387,11 +388,11 @@ if(TV){
 }else{
  /* ---- sunucu penceresi: oyunu yönetir ---- */
  const F=['n1','n2','k1','k2','t1','t2','t5','t6','mus','tb','t3','t4','mx3','wp','qs1','qs2','qs3'];
- const saved=ls.get('ev-yarisma-ayar4')||{};const old=ls.get('ev-yarisma-ayar3')||{};
+ const s5=ls.get('ev-yarisma-ayar5');const saved=s5||(()=>{const o=ls.get('ev-yarisma-ayar4')||{};['t1','t5','t6','tb','mx3','wp'].forEach(k=>delete o[k]);return o})();const old=ls.get('ev-yarisma-ayar3')||{};
  F.forEach(i=>{const v=saved[i]??(/^(qs|n)/.test(i)?old[i]:null);if(v!=null){if(i==='wp')$(i).checked=!!v;else $(i).value=v}});
  {const v=$('qs3').value.trim();if(v===OLD3.trim()||v===SAMPLE3.split('\n').slice(0,10).join('\n').trim())$('qs3').value=''}
  [['qs1',SAMPLE1],['qs2',SAMPLE2],['qs3',SAMPLE3]].forEach(([i,v])=>{if(!$(i).value.trim())$(i).value=v});
- const saveSet=()=>{const o={};F.forEach(i=>o[i]=i==='wp'?$(i).checked:$(i).value);ls.set('ev-yarisma-ayar4',o)};
+ const saveSet=()=>{const o={};F.forEach(i=>o[i]=i==='wp'?$(i).checked:$(i).value);ls.set('ev-yarisma-ayar5',o)};
  F.forEach(i=>$(i).addEventListener('input',saveSet));$('wp').addEventListener('change',saveSet);
  const sec=(i,d)=>Math.max(2,+$(i).value||d);
 
@@ -439,7 +440,7 @@ if(TV){
   $('ans').textContent=P==='board'?'Seçim bekleniyor':P==='mid'?RN[S.round]+' bitti':P==='end'?'Yarışma bitti':q.a;
   $('st').textContent=P==='board'&&S.sc&&Date.now()-S.sc<10000?`Puan durumu 10 saniye ekranda. Erken kapatmak için ekrana tıkla. Sonra ${nm(S.picker)} ${isCat(S.round)?'kategori':'harf'} seçecek.`:P==='board'?`${nm(S.picker)} ${isCat(S.round)?'kategori':'harf'} söylesin, sen panoda ona tıkla.`
    :P==='own'?`${S.att}. hak: ${nm(S.holder)} cevabı sesli söylesin. Yukarıdaki cevapla aynıysa D, farklıysa Y. (${S.val} puan)`
-   :P==='open'&&S.race?`Son aşama: butonlar ${S.out.some(Boolean)?nm(S.out[0]?1:0)+' için':'iki yarışmacıya da'} açık. H ile harf ver. İlk basan cevap verir; yanlış bilen bir daha basamaz. (${S.val} puan)`
+   :P==='open'&&S.race?`Son aşama: butonlar ${S.out.some(Boolean)?nm(S.out[0]?1:0)+' için':'iki yarışmacıya da'} açık. ${isCat(S.round)?'H ile harf ver. ':''}İlk basan cevap verir; yanlış bilen bir daha basamaz. (${S.val} puan${isCat(S.round)?'':', yarıya düştü'})`
    :P==='open'?`2. hak: ${nm(1-S.picker)}. Butona basarsa 20 sn cevap süresi alır; basmadan cevabı söylerse doğrudan D ya da Y'ye bas. Süre biterse son hak yine ${nm(S.picker)}. (${S.val} puan)`
    :P==='ans'?`${S.race?'Son aşama':S.att+'. hak'}: ${nm(S.holder)} butona bastı, cevabı söylesin. Aynıysa D, farklıysa Y. (${S.val} puan)`
    :P==='reveal'?'Sonraki soru için N.'
@@ -464,8 +465,8 @@ if(TV){
  const pick=i=>{
   if(S.phase!=='board'||S.used[S.round].includes(i))return;
   const Q=R[S.round-1];if(!Q[i])return;
-  Object.assign(S,{phase:'own',att:1,since:0,race:false,raceLeft:0,qi:i,holder:S.picker,out:[false,false],flash:'',winner:null,won:0,val:Q[i].p||200});
-  S.rev=initRev(Q[i]);setT(isCat(S.round)?sec('t3',30):sec('t1',20));play('pick');render();
+  Object.assign(S,{phase:'own',att:1,since:0,race:false,raceLeft:0,qi:i,holder:S.picker,out:[false,false],bw:[false,false],flash:'',winner:null,won:0,val:Q[i].p||200});
+  S.rev=initRev(Q[i]);setT(isCat(S.round)?sec('t3',30):sec('t1',10));play('pick');render();
  };
  const finish=ok=>{S.phase='reveal';S.flash=ok?'ok':'bad';if(ok){S.winner=S.holder;S.won=S.val;S.players[S.holder].score+=S.val}S.holder=null;play(ok?'ok':(snd==='wrong'?'badTail':'bad'));render()};
  const expire=()=>{
@@ -476,17 +477,15 @@ if(TV){
    finish(false);return;
   }
   if(isCat(S.round)&&S.att>=2){S.race=true;S.att=3;S.phase='open';S.holder=null;S.out=[false,false];setT(sec('t4',30));play('open2');render();return}
-  const mx=Math.max(1,+$('mx3').value||3);
-  if(S.att>=mx){finish(false);return}
-  S.att++;
-  const fin=isCat(S.round);
-  if(S.att===2){S.phase='open';S.holder=null;S.out=[false,false];S.out[S.picker]=true;setT(fin?sec('t4',30):sec('tb',10))}
-  else{S.phase='own';S.out=[false,false];S.holder=S.att%2?S.picker:1-S.picker;setT(fin?sec('t4',30):sec('t6',5))}
-  play('open2');render();
+  if(isCat(S.round)){S.att=2;S.phase='open';S.holder=null;S.out=[false,false];S.out[S.picker]=true;setT(sec('t4',30));play('open2');render();return}
+  const bw=S.bw||[false,false];
+  if(S.att===1){S.att=2;S.phase='own';S.holder=1-S.picker;S.out=[false,false];setT(sec('t5',5));play('open2');render();return}
+  if(bw[0]&&bw[1]){finish(false);return}
+  S.att=3;S.race=true;S.phase='open';S.holder=null;S.out=[bw[0],bw[1]];S.raceLeft=0;S.val=Math.max(5,Math.round(S.val/2/5)*5);setT(sec('tb',5));play('open2');render();
  };
- const buzz=p=>{if(S.phase!=='open'||S.out[p])return;S.holder=p;S.phase='ans';S.bz=Date.now();if(S.race){S.raceLeft=S.t;setT(sec('t2',5))}else if(!isCat(S.round))setT(sec('t5',20));play('buzz');render()};
+ const buzz=p=>{if(S.phase!=='open'||S.out[p])return;S.holder=p;S.phase='ans';S.bz=Date.now();if(S.race){S.raceLeft=S.t;setT(isCat(S.round)?sec('t2',5):sec('t6',5))}else if(!isCat(S.round))setT(sec('t5',20));play('buzz');render()};
  const ok=()=>{if(S.phase==='open'&&!S.race){const h=S.out.findIndex(x=>!x);if(h<0)return;S.holder=h;S.phase='ans'}if(S.phase==='own'||S.phase==='ans')finish(true)};
- const bad=()=>{if(S.phase==='open'){if(S.race)return;play('wrong');expire();return}if(S.phase!=='own'&&S.phase!=='ans')return;if($('wp').checked){play('wrong');expire();return}WR[S.holder]=Date.now()+1500;S.wr=[WR[0],WR[1]];setTimeout(render,1600);S.flash='bad';play('wrong');render();clearTimeout(flashT);flashT=setTimeout(()=>{if(S.flash==='bad'&&S.phase!=='reveal'){S.flash='';render()}},700)};
+ const bad=()=>{if(S.phase==='open'){if(S.race)return;play('wrong');expire();return}if(S.phase!=='own'&&S.phase!=='ans')return;if(S.holder!=null){S.bw=S.bw||[false,false];S.bw[S.holder]=true}if($('wp').checked||S.race||!isCat(S.round)){play('wrong');expire();return}WR[S.holder]=Date.now()+1500;S.wr=[WR[0],WR[1]];setTimeout(render,1600);S.flash='bad';play('wrong');render();clearTimeout(flashT);flashT=setTimeout(()=>{if(S.flash==='bad'&&S.phase!=='reveal'){S.flash='';render()}},700)};
  const canHelp=()=>{if(!S||!isCat(S.round)||!S.race||S.phase!=='open')return false;const q=curQ(S,R);return letters(q.a).filter(i=>!S.rev.includes(i)).length>1&&S.val>10};
  const help=()=>{if(!canHelp())return;const q=curQ(S,R);const rest=letters(q.a).filter(i=>!S.rev.includes(i));S.rev.push(rest[Math.floor(Math.random()*rest.length)]);S.val-=10;play('help');render()};
  const reveal=()=>{if(['own','ans','open'].includes(S.phase))finish(false)};
