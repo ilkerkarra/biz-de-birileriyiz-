@@ -349,7 +349,7 @@ const drawStage=(el,S,R)=>{
   if(S.phase==='own')m=S.att>1?`Cevap hakkı: ${esc(S.players[S.holder].name)} (${S.att}. hak)`:`${esc(S.players[S.holder].name)} cevaplıyor`;
   else if(S.phase==='open'){m=S.race?(S.out.some(Boolean)?'Son şans: bilen butona bassın!':'Harfler açılıyor: bilen butona bassın!'):`Cevap hakkı: ${esc(S.players[1-S.picker].name)} (2. hak)`;go=true}
   else if(S.phase==='ans')m=`<span>${esc(S.players[S.holder].name)} cevaplıyor${S.race?'':' · '+S.att+'. hak'}</span>`;
-  else m=S.flash==='ok'?`Doğru cevap! ${S.winner!=null?esc(S.players[S.winner].name)+' +'+S.won:''}`:'Kimse bilemedi, puan yok';
+  else m=S.flash==='ok'?`Doğru cevap! ${S.winner!=null?esc(S.players[S.winner].name)+' +'+S.won:''}`:'';
   const ws=q.a.split(/\s+/);let idx=0;
   const maxL=Math.max(...ws.map(w=>[...w].length));
   const LIM=Math.max(maxL,13);const lines=[];
@@ -369,7 +369,7 @@ const drawStage=(el,S,R)=>{
   sco=`<div class="sco"><h2>Puan durumu<small>${esc(RN[S.round])} · ${S.used[S.round].length}. soru sonrası</small></h2><div class="row">${S.players.map((p,i)=>`<div class="card${ld===i?' lead':''}" style="animation-delay:${i?.12-scA/1000:-scA/1000}s"><i>${ld===i?'Önde':ld<0?'Berabere':''}</i><b>${esc(p.name)}</b><span>${p.score}</span></div>`).join('')}</div><div class="bar"><div style="${d}"></div></div></div>`}
  const bzA=S.phase==='ans'&&S.bz&&S.holder!=null?Date.now()-S.bz:1e9;
  const bzo=bzA<1400?`<div class="bzo" style="animation-delay:-${bzA}ms"><b style="animation-delay:-${bzA}ms">${esc(S.players[S.holder].name)}</b></div>`:'';
- el.innerHTML=`<div class="pl">${pl[0]}<div class="rd">${esc(RN[S.round])}</div>${pl[1]}</div><div class="mid">${mid}</div><div class="bot">${bot}</div>${bzo}${sco}`;
+ el.innerHTML=`<div class="pl">${pl[0]}<div></div>${pl[1]}</div><div class="mid">${mid}</div><div class="bot">${bot}</div>${bzo}${sco}`;
 };
 
 if(TV){
@@ -457,10 +457,8 @@ if(TV){
 
  const letters=a=>[...a].map((c,i)=>c===' '?-1:i).filter(i=>i>=0);
  const initRev=q=>{
-  if(!isCat(S.round))return[...q.a].map((c,i)=>c===q.l?i:-1).filter(i=>i>=0);
-  const out=[];let pos=0;
-  q.a.split(' ').forEach(w=>{const n=Math.max(1,Math.floor(w.length/4));const ix=[...Array(w.length).keys()].sort(()=>Math.random()-.5).slice(0,n);ix.forEach(i=>out.push(pos+i));pos+=w.length+1});
-  return out;
+  if(!isCat(S.round)){const f=[...q.a].indexOf(q.l);return f>=0?[f]:[]}
+  const L=letters(q.a);return L.length>1?[L[Math.floor(Math.random()*L.length)]]:[];
  };
  const setT=s=>{S.t=s;S.tmax=s};
  const pick=i=>{
