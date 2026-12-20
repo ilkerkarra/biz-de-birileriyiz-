@@ -10,7 +10,7 @@
 #define KUTU_NO 1
 
 const int BUTON_PIN = 4;   // D4: mikro anahtar (anahtarın diğer ucu GND)
-const int BOOT_PIN  = 0;   // karttaki BOOT düğmesi: test için buton yerine geçer
+const int TEST_PIN  = 0;   // karttaki BOOT düğmesi: test için buton yerine geçer
 const int LED_PIN   = 25;  // D25: 1k direnç -> 2N2222 -> buton LED'i
 const int KART_LED  = 2;   // karttaki küçük mavi LED: aynı ışığı gösterir
 
@@ -76,7 +76,7 @@ int isikHesapla() {
 void setup() {
   Serial.begin(115200);
   pinMode(BUTON_PIN, INPUT_PULLUP);
-  pinMode(BOOT_PIN, INPUT_PULLUP);
+  pinMode(TEST_PIN, INPUT_PULLUP);
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   ledcAttach(LED_PIN, 5000, 8);
   ledcAttach(KART_LED, 5000, 8);
@@ -116,7 +116,7 @@ void loop() {
   // buton: ilk temas sayılır, 30 ms içindeki titreşimler yok sayılır
   static bool sonDurum = false;
   static unsigned long sonDegisim = 0, sonGonderim = 0;
-  bool basili = digitalRead(BUTON_PIN) == LOW || digitalRead(BOOT_PIN) == LOW;
+  bool basili = digitalRead(BUTON_PIN) == LOW || digitalRead(TEST_PIN) == LOW;
   if (basili != sonDurum && millis() - sonDegisim > 30) {
     sonDegisim = millis();
     sonDurum = basili;
