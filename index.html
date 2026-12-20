@@ -344,7 +344,7 @@ const drawStage=(el,S,R)=>{
  let mid='',bot='';
  const sc=()=>{const [a,b]=S.players;return`${esc(a.name)} ${a.score} · ${esc(b.name)} ${b.score}`};
  if(S.phase==='board'||S.phase==='sel'){
-  const Q=R[S.round-1],used=S.used[S.round];const be=(nowW-(S.bt||0))/1000,an=be<2.2;const sl=i=>(S.phase==='sel'&&S.qi===i)||(S.phase==='board'&&S.last===i)?' sel':'';const fk=c=>an?` fl" style="--k:${(c*.07-be).toFixed(2)}s`:'';
+  const Q=R[S.round-1],used=S.used[S.round];const be=(nowW-(S.bt||0))/1000,an=be<2.2;const sl=i=>S.phase==='sel'&&S.qi===i?' sel':'';const fk=c=>an?` fl" style="--k:${(c*.07-be).toFixed(2)}s`:'';
   const pk=`<div class="msg pkn">${esc(S.players[S.picker].name.toLocaleUpperCase('tr-TR'))}</div>`;
   if(isCat(S.round)){const cats=[];Q.forEach((x,i)=>{const key=x.c.toLocaleLowerCase('tr-TR');let g=cats.find(c=>c.key===key);if(!g)cats.push(g={key,c:x.c,ix:[]});g.ix.push(i)});
    mid=pk+`<div class="board cat" style="--cols:${cats.length<=4?cats.length:Math.min(5,Math.ceil(cats.length/2))}">${cats.map((g,gi)=>{const nx=g.ix.find(i=>!used.includes(i));const dots=g.ix.map(i=>`<i class="${used.includes(i)?'d':''}"></i>`).join('');return nx==null?`<div class="tile used${fk(gi)}"><small>${esc(g.c)}</small><b>✓</b><span class="dots">${dots}</span></div>`:`<div class="tile${sl(nx)}${fk(gi)}" data-i="${nx}"><small>${esc(g.c)}</small><b>${Q[nx].p}</b><span class="dots">${dots}</span></div>`}).join('')}</div>`}
@@ -480,7 +480,7 @@ if(TV){
   if(S.phase!=='board'||S.used[S.round].includes(i))return;
   const Q=R[S.round-1];if(!Q[i])return;
   S.phase='sel';S.qi=i;play('pick');render();
-  clearTimeout(selT);selT=setTimeout(()=>startQ(i),1000);
+  clearTimeout(selT);selT=setTimeout(()=>startQ(i),1500);
  };
  let selT;
  const startQ=i=>{
