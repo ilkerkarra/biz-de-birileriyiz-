@@ -69,6 +69,7 @@ body.tvonly .stage{width:min(100vw,177.78vh);border-radius:0}
 .tile b{font-size:4.1cqw;font-weight:900;line-height:1.1}
 .board.cat .tile{min-height:13cqw;gap:.4cqw}.dots{display:flex;justify-content:center;gap:.6cqw}.dots i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:#fff;box-shadow:0 0 .6cqw #fff8}.dots i.d{background:#ffffff40;box-shadow:none}.board.cat small{font-size:1.9cqw;font-weight:800;color:#fff}.board.cat b{font-size:2.6cqw;color:#cfe3ff}
 .tile.used{background:linear-gradient(#7c7e83,#56585c);border-color:#a3a5a9;box-shadow:0 .4cqw 0 #3a3b3e}.tile.used small{color:#dcdcdc}.tile.used b{color:#f4f4f4}.board.cat .tile.used b{color:#f4f4f4}
+.board:not(.cat) .tile{padding:0;gap:0;border-radius:.6cqw;align-content:stretch;grid-template-rows:auto 1fr}.board:not(.cat) .tile small{font-size:2cqw;font-weight:900;color:#7fe9ff;background:linear-gradient(#1a63d6,#0e48ad);margin:0;padding:.25cqw 0;line-height:1.1;border-bottom:.2cqw solid #0a3a8c}.board:not(.cat) .tile b{display:grid;place-items:center;padding:.4cqw 0 .6cqw;font-size:4cqw}.board:not(.cat) .tile.used small{color:#d4d4d4;background:linear-gradient(#5d5f63,#47494d);border-bottom-color:#38393c}
 .tile.sel{background:linear-gradient(#ffbd55,#f0700f);border-color:#ffe3b0;box-shadow:0 .4cqw 0 #a84a05,0 0 2.4cqw #ffa53a;transform:scale(1.06)}
 .fl{transform-origin:50% 0;animation:flip .35s ease-out var(--k,0s) both}@keyframes flip{from{transform:perspective(30cqw) rotateX(-95deg)}to{transform:none}}
 .qin .clue{transform-origin:0 50%;animation:grow .4s ease-out var(--q) both}.qin .clue>*{animation:fadein .3s ease-out calc(var(--q) + .3s) both}.qin .vbox{animation:fadein .3s ease-out calc(var(--q) + .25s) both}@keyframes grow{from{transform:scaleX(.03);opacity:.5}to{transform:none;opacity:1}}@keyframes fadein{from{opacity:0}to{opacity:1}}.tile.none{opacity:.3;background:#0b2a6b;border-color:#3b5a99;box-shadow:none}
@@ -343,11 +344,11 @@ const drawStage=(el,S,R)=>{
  let mid='',bot='';
  const sc=()=>{const [a,b]=S.players;return`${esc(a.name)} ${a.score} · ${esc(b.name)} ${b.score}`};
  if(S.phase==='board'||S.phase==='sel'){
-  const Q=R[S.round-1],used=S.used[S.round];const be=(nowW-(S.bt||0))/1000,an=be<2.2;const sl=i=>S.phase==='sel'&&S.qi===i?' sel':'';const fk=c=>an?` fl" style="--k:${(c*.07-be).toFixed(2)}s`:'';
+  const Q=R[S.round-1],used=S.used[S.round];const be=(nowW-(S.bt||0))/1000,an=be<2.2;const sl=i=>(S.phase==='sel'&&S.qi===i)||(S.phase==='board'&&S.last===i)?' sel':'';const fk=c=>an?` fl" style="--k:${(c*.07-be).toFixed(2)}s`:'';
   const pk=`<div class="msg pkn">${esc(S.players[S.picker].name.toLocaleUpperCase('tr-TR'))}</div>`;
   if(isCat(S.round)){const cats=[];Q.forEach((x,i)=>{const key=x.c.toLocaleLowerCase('tr-TR');let g=cats.find(c=>c.key===key);if(!g)cats.push(g={key,c:x.c,ix:[]});g.ix.push(i)});
    mid=pk+`<div class="board cat" style="--cols:${cats.length<=4?cats.length:Math.min(5,Math.ceil(cats.length/2))}">${cats.map((g,gi)=>{const nx=g.ix.find(i=>!used.includes(i));const dots=g.ix.map(i=>`<i class="${used.includes(i)?'d':''}"></i>`).join('');return nx==null?`<div class="tile used${fk(gi)}"><small>${esc(g.c)}</small><b>✓</b><span class="dots">${dots}</span></div>`:`<div class="tile${sl(nx)}${fk(gi)}" data-i="${nx}"><small>${esc(g.c)}</small><b>${Q[nx].p}</b><span class="dots">${dots}</span></div>`}).join('')}</div>`}
-  else{const AL=ALF(S.round),cn=AL.length/2;mid=pk+`<div class="board" style="--cols:${cn}">${AL.map((L,j)=>{const i=Q.findIndex(x=>x.l===L),f=fk(j%cn);return i<0?`<div class="tile none${f}"><small>&nbsp;</small><b>${L}</b></div>`:`<div class="tile${used.includes(i)?' used':sl(i)}${f}" data-i="${i}"><small>${Q[i].p}</small><b>${L}</b></div>`}).join('')}</div>`}
+  else{const AL=ALF(S.round),cn=AL.length/2;mid=pk+`<div class="board" style="--cols:${cn}">${AL.map((L,j)=>{const i=Q.findIndex(x=>x.l===L),f=fk(j%cn);return i<0?`<div class="tile none${f}"><small>&nbsp;</small><b>${L}</b></div>`:`<div class="tile${sl(i)||(used.includes(i)?' used':'')}${f}" data-i="${i}"><small>${Q[i].p}</small><b>${L}</b></div>`}).join('')}</div>`}
  }else if(S.phase==='mid'){
   mid=`<div class="end"><small>${esc(RN[S.round])} bitti</small><b>${sc()}</b><small>Sırada: ${esc(RN[S.nextR]||'')}</small></div>`;
  }else if(S.phase==='end'){
@@ -484,7 +485,7 @@ if(TV){
  let selT;
  const startQ=i=>{
   if(S.phase!=='sel'||S.qi!==i)return;const Q=R[S.round-1];
-  Object.assign(S,{phase:'own',att:1,qt:Date.now(),since:0,race:false,raceLeft:0,qi:i,holder:S.picker,out:[false,false],bw:[false,false],flash:'',winner:null,won:0,val:Q[i].p||200});
+  Object.assign(S,{phase:'own',att:1,qt:Date.now(),last:i,since:0,race:false,raceLeft:0,qi:i,holder:S.picker,out:[false,false],bw:[false,false],flash:'',winner:null,won:0,val:Q[i].p||200});
   S.rev=initRev(Q[i]);setT(isCat(S.round)?sec('t3',30):sec('t1',10));render();
  };
  const finish=ok=>{S.phase='reveal';S.flash=ok?'ok':'bad';if(ok){S.winner=S.holder;S.won=S.val;S.players[S.holder].score+=S.val}S.holder=null;play(ok?'ok':(snd==='wrong'?'badTail':'bad'));render()};
@@ -508,7 +509,7 @@ if(TV){
  const canHelp=()=>{if(!S||!isCat(S.round)||!S.race||S.phase!=='open')return false;const q=curQ(S,R);return letters(q.a).filter(i=>!S.rev.includes(i)).length>1&&S.val>10};
  const help=()=>{if(!canHelp())return;const q=curQ(S,R);const rest=letters(q.a).filter(i=>!S.rev.includes(i));S.rev.push(rest[Math.floor(Math.random()*rest.length)]);S.val-=10;play('help');render()};
  const reveal=()=>{if(['own','ans','open'].includes(S.phase))finish(false)};
- const goRound=r=>{if(!r)return;S.round=r;S.phase='board';S.qi=null;S.starter=1-S.starter;S.picker=S.starter;render()};
+ const goRound=r=>{if(!r)return;S.round=r;S.last=null;S.phase='board';S.qi=null;S.starter=1-S.starter;S.picker=S.starter;render()};
  const skipRound=()=>{if(S.phase!=='board')return;goRound(firstR(S.round+1))};
  let scT;
  var U=[];const snap=()=>{if(!S)return;U.push(JSON.stringify(S));if(U.length>40)U.shift()};
