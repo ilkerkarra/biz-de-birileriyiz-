@@ -68,7 +68,10 @@ body.tvonly .stage{width:min(100vw,177.78vh);border-radius:0}
 .tile small{display:block;font-size:1.35cqw;font-weight:600;color:#cfe3ff;line-height:1.15;margin-bottom:.55cqw;white-space:nowrap}
 .tile b{font-size:4.1cqw;font-weight:900;line-height:1.1}
 .board.cat .tile{min-height:13cqw;gap:.4cqw}.dots{display:flex;justify-content:center;gap:.6cqw}.dots i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:#fff;box-shadow:0 0 .6cqw #fff8}.dots i.d{background:#ffffff40;box-shadow:none}.board.cat small{font-size:1.9cqw;font-weight:800;color:#fff}.board.cat b{font-size:2.6cqw;color:#cfe3ff}
-.tile.used{opacity:.22;filter:grayscale(1)}.tile.none{opacity:.3;background:#0b2a6b;border-color:#3b5a99;box-shadow:none}
+.tile.used{background:linear-gradient(#7c7e83,#56585c);border-color:#a3a5a9;box-shadow:0 .4cqw 0 #3a3b3e}.tile.used small{color:#dcdcdc}.tile.used b{color:#f4f4f4}.board.cat .tile.used b{color:#f4f4f4}
+.tile.sel{background:linear-gradient(#ffbd55,#f0700f);border-color:#ffe3b0;box-shadow:0 .4cqw 0 #a84a05,0 0 2.4cqw #ffa53a;transform:scale(1.06)}
+.fl{transform-origin:50% 0;animation:flip .35s ease-out var(--k,0s) both}@keyframes flip{from{transform:perspective(30cqw) rotateX(-95deg)}to{transform:none}}
+.qin .clue{transform-origin:0 50%;animation:grow .4s ease-out var(--q) both}.qin .clue>*{animation:fadein .3s ease-out calc(var(--q) + .3s) both}.qin .vbox{animation:fadein .3s ease-out calc(var(--q) + .25s) both}@keyframes grow{from{transform:scaleX(.03);opacity:.5}to{transform:none;opacity:1}}@keyframes fadein{from{opacity:0}to{opacity:1}}.tile.none{opacity:.3;background:#0b2a6b;border-color:#3b5a99;box-shadow:none}
 .host .tile:not(.used){cursor:pointer}.host .tile:not(.used):hover{transform:translateY(-.3cqw);border-color:#fff}
 .words{display:grid;gap:.8cqw;justify-items:center}
 .line{display:flex;gap:calc(var(--bw)*.75);justify-content:center}
@@ -242,7 +245,7 @@ summary{cursor:pointer;font-weight:800;font-size:18px;min-height:32px}
 
 <script>
 {
-const SAMPLE1=`A;40;ARMAĞAN;Sevgi ya da saygı göstermek için verilen şey, hediye
+const SAMPLE1B=`A;40;ARMAĞAN;Sevgi ya da saygı göstermek için verilen şey, hediye
 B;60;BEREKET;Bolluk, verimlilik
 C;70;CESARET;Tehlike karşısında korkmadan davranabilme gücü
 Ç;60;ÇEKİNGEN;Öne çıkmaktan, kendini göstermekten kaçınan
@@ -251,16 +254,22 @@ E;40;EMEK;Bir işin ortaya çıkması için harcanan çaba
 G;60;GÜNDEM;Belli bir dönemde en çok konuşulan konular
 İ;50;İSTİKRAR;Kararlılık, dengeli ve değişmeden sürme durumu
 K;50;KANAAT;Elindekiyle yetinme, aza razı olma
-M;60;MERHAMET;Başkasının acısını paylaşıp ona yardım etme isteği
 N;60;NAZİK;İnce davranışlı, kibar
 O;50;OKYANUS;Kıtaları birbirinden ayıran çok büyük su kütlesi
 P;70;PUSULA;İbresi kuzeyi göstererek yön bulmaya yarayan araç
 R;50;REHBER;Yol gösteren kimse
 S;40;SABIR;Bir şeyin olmasını bekleyebilme, katlanma gücü
-Ş;70;ŞELALE;Akarsuyun yüksek bir yerden döküldüğü yer
 T;40;TECRÜBE;Yaşayarak edinilen bilgi, deneyim
-U;60;UMUT;İstenen bir şeyin gerçekleşeceğine inanma duygusu
-Y;50;YOLCULUK;Bir yerden başka bir yere gitme işi`;
+U;60;UMUT;İstenen bir şeyin gerçekleşeceğine inanma duygusu`,GONE1=`M;60;MERHAMET;Başkasının acısını paylaşıp ona yardım etme isteği
+Ş;70;ŞELALE;Akarsuyun yüksek bir yerden döküldüğü yer
+Y;50;YOLCULUK;Bir yerden başka bir yere gitme işi`,ADD1=`F;50;FENER;Gemilere yol göstermek için kıyıda yanan ışıklı kule
+Ğ;60;DAĞ;Çevresine göre çok yüksek olan yeryüzü parçası
+H;40;HALI;Yere serilen, ilmek atılarak dokunan yaygı
+I;50;KIŞ;Yılın en soğuk mevsimi
+L;70;LİMON;Sarı kabuklu, ekşi suyu olan meyve
+Ö;40;ÖRDEK;Yüzücü ayakları olan, yassı gagalı kuş
+Ü;60;ÜZÜM;Asmanın salkım hâlindeki meyvesi
+V;50;VAPUR;Yolcu taşıyan, motorla ya da buharla çalışan gemi`,SAMPLE1=SAMPLE1B+'\n'+ADD1;
 const SAMPLE2=`B;120;BOĞAZİÇİ;İstanbul'da Karadeniz'i Marmara'ya bağlayan su yolunun bir diğer adı
 E;100;EKVATOR;Dünyayı kuzey ve güney yarım küre olarak ikiye ayıran hayali çizgi
 K;150;KAPADOKYA;Peribacalarıyla ünlü, Nevşehir çevresindeki tarihî bölge
@@ -294,7 +303,7 @@ Doğa;EVEREST DAĞI;Deniz seviyesinden yüksekliği en fazla olan dağ
 Deyimler;GÖZDEN DÜŞMEK;Değerini, itibarını yitirmek anlamındaki deyim
 Anlam bilgisi;KULAK VERMEK;Söylenenleri dikkatle dinlemek anlamındaki deyim`;
 const FV=[200,250,300];
-const ALPHA=[...'ABCÇDEFGĞHIİKLMNOÖPRSŞTUÜVYZ'];
+const ALPHA=[...'ABCÇDEFGĞHIİKLMNOÖPRSŞTUÜVYZ'],ALPHA1=[...'ABCÇDEFGĞHIİKLNOÖPRSTUÜV'],ALF=r=>r===1?ALPHA1:ALPHA;
 const RN=['','1. tur: Harf soruları','2. tur: Genel kültür','Büyük Final'];
 const $=i=>document.getElementById(i);
 const up=s=>String(s).toLocaleUpperCase('tr-TR');
@@ -333,12 +342,12 @@ const drawStage=(el,S,R)=>{
  const pl=S.players.map((p,i)=>`<div class="pp${S.phase==='board'&&S.picker===i?' pick':''}${live&&S.holder===i?' buzz':''}${live&&S.out[i]?' out':''}${wrA[i]?' wr':''}${S.phase==='reveal'&&S.flash==='ok'&&S.winner===i?' win':''}"><b>${esc(p.name)}</b><span>${p.score}</span></div>`);
  let mid='',bot='';
  const sc=()=>{const [a,b]=S.players;return`${esc(a.name)} ${a.score} · ${esc(b.name)} ${b.score}`};
- if(S.phase==='board'){
-  const Q=R[S.round-1],used=S.used[S.round];
+ if(S.phase==='board'||S.phase==='sel'){
+  const Q=R[S.round-1],used=S.used[S.round];const be=(nowW-(S.bt||0))/1000,an=be<2.2;const sl=i=>S.phase==='sel'&&S.qi===i?' sel':'';const fk=c=>an?` fl" style="--k:${(c*.07-be).toFixed(2)}s`:'';
   const pk=`<div class="msg pkn">${esc(S.players[S.picker].name.toLocaleUpperCase('tr-TR'))}</div>`;
   if(isCat(S.round)){const cats=[];Q.forEach((x,i)=>{const key=x.c.toLocaleLowerCase('tr-TR');let g=cats.find(c=>c.key===key);if(!g)cats.push(g={key,c:x.c,ix:[]});g.ix.push(i)});
-   mid=pk+`<div class="board cat" style="--cols:${cats.length<=4?cats.length:Math.min(5,Math.ceil(cats.length/2))}">${cats.map(g=>{const nx=g.ix.find(i=>!used.includes(i));const dots=g.ix.map(i=>`<i class="${used.includes(i)?'d':''}"></i>`).join('');return nx==null?`<div class="tile used"><small>${esc(g.c)}</small><b>✓</b><span class="dots">${dots}</span></div>`:`<div class="tile" data-i="${nx}"><small>${esc(g.c)}</small><b>${Q[nx].p}</b><span class="dots">${dots}</span></div>`}).join('')}</div>`}
-  else mid=pk+`<div class="board" style="--cols:14">${ALPHA.map(L=>{const i=Q.findIndex(x=>x.l===L);return i<0?`<div class="tile none"><small>&nbsp;</small><b>${L}</b></div>`:`<div class="tile${used.includes(i)?' used':''}" data-i="${i}"><small>${Q[i].p}</small><b>${L}</b></div>`}).join('')}</div>`;
+   mid=pk+`<div class="board cat" style="--cols:${cats.length<=4?cats.length:Math.min(5,Math.ceil(cats.length/2))}">${cats.map((g,gi)=>{const nx=g.ix.find(i=>!used.includes(i));const dots=g.ix.map(i=>`<i class="${used.includes(i)?'d':''}"></i>`).join('');return nx==null?`<div class="tile used${fk(gi)}"><small>${esc(g.c)}</small><b>✓</b><span class="dots">${dots}</span></div>`:`<div class="tile${sl(nx)}${fk(gi)}" data-i="${nx}"><small>${esc(g.c)}</small><b>${Q[nx].p}</b><span class="dots">${dots}</span></div>`}).join('')}</div>`}
+  else{const AL=ALF(S.round),cn=AL.length/2;mid=pk+`<div class="board" style="--cols:${cn}">${AL.map((L,j)=>{const i=Q.findIndex(x=>x.l===L),f=fk(j%cn);return i<0?`<div class="tile none${f}"><small>&nbsp;</small><b>${L}</b></div>`:`<div class="tile${used.includes(i)?' used':sl(i)}${f}" data-i="${i}"><small>${Q[i].p}</small><b>${L}</b></div>`}).join('')}</div>`}
  }else if(S.phase==='mid'){
   mid=`<div class="end"><small>${esc(RN[S.round])} bitti</small><b>${sc()}</b><small>Sırada: ${esc(RN[S.nextR]||'')}</small></div>`;
  }else if(S.phase==='end'){
@@ -357,11 +366,12 @@ const drawStage=(el,S,R)=>{
   ws.forEach(w=>{const n=[...w].length,cur=lines[lines.length-1];if(cur&&cur.n+1+n<=LIM){cur.w.push(w);cur.n+=1+n}else lines.push({w:[w],n})});
   const widest=Math.max(...lines.map(l=>l.n+ (l.w.length-1)*0.2));
   const bw=Math.min(5.4,80/widest,lines.length>2?4.2:5.4);
-  const words=lines.map(l=>`<div class="line">${l.w.map(w=>{const row=[...w].map(c=>{const k=idx++;return`<i>${rev||S.rev.includes(k)?esc(c):''}</i>`}).join('');idx++;return`<div class="word">${row}</div>`}).join('')}</div>`).join('');
+  const qe=(nowW-(S.qt||0))/1000,qa=qe<3;let ti=0;
+  const words=lines.map(l=>`<div class="line">${l.w.map(w=>{const row=[...w].map(c=>{const k=idx++;const fa=qa?` class="fl" style="--k:${(.5+(ti++)*.08-qe).toFixed(2)}s"`:'';return`<i${fa}>${rev||S.rev.includes(k)?esc(c):''}</i>`}).join('');idx++;return`<div class="word">${row}</div>`}).join('')}</div>`).join('');
   mid=`<div class="msg${go?' go':''}${S.phase==='ans'?' who':''}">${m}</div><div class="words${rev&&S.flash==='ok'?' ok':''}" style="--bw:${bw}cqw">${words}</div>`;
   const hideT=S.phase==='own'&&S.att===1&&!S.race&&(document.body.classList.contains('tvonly')||!el.classList.contains('host'));
   const pct=live&&S.tmax&&!hideT?Math.max(0,S.t/S.tmax*100):0;
-  bot=`<div class="tbar${live&&S.t<=5&&!hideT?' low':''}"${hideT?' style="visibility:hidden"':''}><div style="width:${pct}%"></div></div><div class="ban"><div class="clue" style="--cf:${q.d.length>110?2.35:q.d.length>70?2.75:3.2}cqw">${isCat(S.round)?`<small>${esc(q.c)}</small>`:''}<span>${esc(q.d)}</span></div><div class="vbox"><div class="sec${live&&S.t<=5&&!hideT?' low':''}"${hideT?' style="visibility:hidden"':''}>${live?Math.ceil(S.t):''}</div><div class="val${S.flash?' '+S.flash:wrA.some(Boolean)?' bad':''}">${S.val}</div></div></div>`;
+  bot=`<div class="tbar${live&&S.t<=5&&!hideT?' low':''}"${hideT?' style="visibility:hidden"':''}><div style="width:${pct}%"></div></div><div class="ban${qe<3?' qin':''}" style="--q:${(-((nowW-(S.qt||0))/1000)).toFixed(2)}s"><div class="clue" style="--cf:${q.d.length>110?2.35:q.d.length>70?2.75:3.2}cqw">${isCat(S.round)?`<small>${esc(q.c)}</small>`:''}<span>${esc(q.d)}</span></div><div class="vbox"><div class="sec${live&&S.t<=5&&!hideT?' low':''}"${hideT?' style="visibility:hidden"':''}>${live?Math.ceil(S.t):''}</div><div class="val${S.flash?' '+S.flash:wrA.some(Boolean)?' bad':''}">${S.val}</div></div></div>`;
  }
  if(!bot)bot='<div class="logo"><i></i><b>Biz de Birileriyiz</b><i></i></div>';
  const scA=S.phase==='board'&&S.sc?Date.now()-S.sc:1e9;
@@ -391,6 +401,7 @@ if(TV){
  const s5=ls.get('ev-yarisma-ayar5');const saved=s5||(()=>{const o=ls.get('ev-yarisma-ayar4')||{};['t1','t5','t6','tb','mx3','wp'].forEach(k=>delete o[k]);return o})();const old=ls.get('ev-yarisma-ayar3')||{};
  F.forEach(i=>{const v=saved[i]??(/^(qs|n)/.test(i)?old[i]:null);if(v!=null){if(i==='wp')$(i).checked=!!v;else $(i).value=v}});
  {const v=$('qs3').value.trim();if(v===OLD3.trim()||v===SAMPLE3.split('\n').slice(0,10).join('\n').trim())$('qs3').value=''}
+ {const ln=v=>v.split('\n').map(x=>x.trim()).filter(Boolean).sort().join('|');if(ln($('qs1').value)===ln(SAMPLE1B+'\n'+GONE1))$('qs1').value=SAMPLE1}
  [['qs1',SAMPLE1],['qs2',SAMPLE2],['qs3',SAMPLE3]].forEach(([i,v])=>{if(!$(i).value.trim())$(i).value=v});
  const saveSet=()=>{const o={};F.forEach(i=>o[i]=i==='wp'?$(i).checked:$(i).value);ls.set('ev-yarisma-ayar5',o)};
  F.forEach(i=>$(i).addEventListener('input',saveSet));$('wp').addEventListener('change',saveSet);
@@ -433,7 +444,9 @@ if(TV){
  const fresh=()=>({round:firstR(1)||1,nextR:0,phase:'board',players:[{name:$('n1').value||'1. yarışmacı',score:0},{name:$('n2').value||'2. yarışmacı',score:0}],picker:0,starter:0,att:0,used:{1:[],2:[],3:[]},qi:null,holder:null,out:[false,false],t:0,tmax:1,val:0,rev:[],flash:'',winner:null,won:0});
  ['n1','n2'].forEach((i,k)=>$(i).addEventListener('input',()=>{if(S){S.players[k].name=$(i).value||(k+1)+'. yarışmacı';render()}}));
 
+ let prevP=null;
  const render=()=>{
+  if(S&&S.phase==='board'&&prevP!=='board'&&prevP!=='sel')S.bt=Date.now();if(S)prevP=S.phase;
   drawStage(stage,S,R);
   const q=curQ(S,R),nm=i=>S.players[i].name;
   const P=S.phase;
@@ -444,7 +457,7 @@ if(TV){
    :P==='open'?`2. hak: ${nm(1-S.picker)}. Butona basarsa 20 sn cevap süresi alır; basmadan cevabı söylerse doğrudan D ya da Y'ye bas. Süre biterse son hak yine ${nm(S.picker)}. (${S.val} puan)`
    :P==='ans'?`${S.race?'Son aşama':S.att+'. hak'}: ${nm(S.holder)} butona bastı, cevabı söylesin. Aynıysa D, farklıysa Y. (${S.val} puan)`
    :P==='reveal'?'Sonraki soru için N.'
-   :P==='mid'?`${RN[S.nextR]} için N.`:'Yeni oyun için "Yeni oyun" düğmesine bas.';
+   :P==='sel'?'Seçildi, soru geliyor…':P==='mid'?`${RN[S.nextR]} için N.`:'Yeni oyun için "Yeni oyun" düğmesine bas.';
   if(canHelp())$('st').textContent+=' Harf vermek için H (her harf −10, son harf açılmaz).';
   const live=['own','ans','open'].includes(P);
   $('bOk').disabled=$('bBad').disabled=!live||(P==='open'&&S.race);$('bPass').disabled=!['own','ans','open'].includes(P);
@@ -465,8 +478,14 @@ if(TV){
  const pick=i=>{
   if(S.phase!=='board'||S.used[S.round].includes(i))return;
   const Q=R[S.round-1];if(!Q[i])return;
-  Object.assign(S,{phase:'own',att:1,since:0,race:false,raceLeft:0,qi:i,holder:S.picker,out:[false,false],bw:[false,false],flash:'',winner:null,won:0,val:Q[i].p||200});
-  S.rev=initRev(Q[i]);setT(isCat(S.round)?sec('t3',30):sec('t1',10));play('pick');render();
+  S.phase='sel';S.qi=i;play('pick');render();
+  clearTimeout(selT);selT=setTimeout(()=>startQ(i),1000);
+ };
+ let selT;
+ const startQ=i=>{
+  if(S.phase!=='sel'||S.qi!==i)return;const Q=R[S.round-1];
+  Object.assign(S,{phase:'own',att:1,qt:Date.now(),since:0,race:false,raceLeft:0,qi:i,holder:S.picker,out:[false,false],bw:[false,false],flash:'',winner:null,won:0,val:Q[i].p||200});
+  S.rev=initRev(Q[i]);setT(isCat(S.round)?sec('t3',30):sec('t1',10));render();
  };
  const finish=ok=>{S.phase='reveal';S.flash=ok?'ok':'bad';if(ok){S.winner=S.holder;S.won=S.val;S.players[S.holder].score+=S.val}S.holder=null;play(ok?'ok':(snd==='wrong'?'badTail':'bad'));render()};
  const expire=()=>{
@@ -503,11 +522,11 @@ if(TV){
  };
  const parse=()=>{
   let bad=0,dup=0;const out=[[],[],[]];
-  ['qs1','qs2'].forEach((id,k)=>$(id).value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const [h,p,c,...r]=l.split(';');const L=up(h||'').trim(),A=up(c||'').trim().replace(/\s+/g,' '),P=parseInt(p,10);if(ALPHA.includes(L)&&A.includes(L)&&P>0&&r.join(';').trim()){if(out[k].some(x=>x.l===L))dup++;else out[k].push({l:L,p:P,a:A,d:r.join(';').trim()})}else bad++}));
+  ['qs1','qs2'].forEach((id,k)=>$(id).value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const [h,p,c,...r]=l.split(';');const L=up(h||'').trim(),A=up(c||'').trim().replace(/\s+/g,' '),P=parseInt(p,10);if(ALF(k+1).includes(L)&&A.includes(L)&&P>0&&r.join(';').trim()){if(out[k].some(x=>x.l===L))dup++;else out[k].push({l:L,p:P,a:A,d:r.join(';').trim()})}else bad++}));
   $('qs3').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const [c,a,...r]=l.split(';');const A=up(a||'').trim().replace(/\s+/g,' ');const C=(c||'').trim(),k=out[2].filter(x=>x.c.toLocaleLowerCase('tr-TR')===C.toLocaleLowerCase('tr-TR')).length;if(C&&A&&r.join(';').trim()&&k<FV.length)out[2].push({c:C,a:A,d:r.join(';').trim(),p:FV[k],k});else bad++});
   return{out,bad,dup};
  };
- const load=()=>{const r=parse();if(!r.out.some(x=>x.length)){$('qinfo').textContent='Geçerli soru bulunamadı. Biçimleri kontrol et.';return}R=r.out;S=fresh();$('qinfo').textContent=`1. tur ${R[0].length}, 2. tur ${R[1].length}, final ${R[2].length} soru yüklendi${r.bad?`; ${r.bad} satır atlandı (harf cevapta yok, J harfi ya da biçim hatalı)`:''}${r.dup?`; aynı harfe ikinci soru yazılan ${r.dup} satır atlandı`:''}.`;render()};
+ const load=()=>{const r=parse();if(!r.out.some(x=>x.length)){$('qinfo').textContent='Geçerli soru bulunamadı. Biçimleri kontrol et.';return}R=r.out;S=fresh();$('qinfo').textContent=`1. tur ${R[0].length}, 2. tur ${R[1].length}, final ${R[2].length} soru yüklendi${r.bad?`; ${r.bad} satır atlandı (harf cevapta yok, harf panoda yok ya da biçim hatalı; 1. turda J, M, Ş, Y, Z yok)`:''}${r.dup?`; aynı harfe ikinci soru yazılan ${r.dup} satır atlandı`:''}.`;render()};
  const full=()=>{const on=!document.body.classList.contains('tvonly');document.body.classList.toggle('tvonly',on);try{on?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('tvonly')});
 
